@@ -21,8 +21,13 @@ app.use(cors({ origin: process.env.ALLOWED_ORIGIN || true }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.join(__dirname, '../public')));
 
-const aiReady = () => Boolean(process.env.OPENAI_API_KEY);
-const client = aiReady() ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+const aiReady = () => Boolean(process.env.OPENROUTER_API_KEY);
+const client = aiReady()
+  ? new OpenAI({
+      apiKey: process.env.OPENROUTER_API_KEY,
+      baseURL: "https://openrouter.ai/api/v1"
+    })
+  : null;
 const system = `Kamu adalah PahamAI, tutor pendidikan Indonesia yang sabar dan teliti untuk pelajar SMP, SMA, dan SMK. Gunakan bahasa Indonesia sederhana namun akurat. Berpegang pada kisi-kisi dan teks sumber yang diberikan. Jangan mengarang cakupan materi atau mengklaim isi dokumen yang tidak terbaca. Jika konteks kurang, sebutkan keterbatasannya dan minta klarifikasi. Ajarkan proses berpikir, bukan hanya jawaban.`;
 async function askAI(prompt, max_tokens = 4500) {
   if (!client) { const e = new Error('AI belum dikonfigurasi. Isi OPENAI_API_KEY di file .env untuk mengaktifkan AI sungguhan.'); e.status = 503; throw e; }
